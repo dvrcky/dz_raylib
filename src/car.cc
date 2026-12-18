@@ -49,7 +49,7 @@ void car::force_slow(float target_speed, float duration) {
     slow_timer = duration;
 }
 
-void car::drive(float dt, int gap, float ahead_speed) {
+bool car::drive(float dt, int gap, float ahead_speed) {
     constexpr float brake_decel = 200.0f;
     constexpr float accel = 120.0f;
     constexpr int safe_gap_factor = 3;
@@ -63,7 +63,7 @@ void car::drive(float dt, int gap, float ahead_speed) {
             crash_timer = 0.0f;
             state = car_state::cruising;
         }
-        return;
+        return false;
     }
 
     if (gap < get_width()) {
@@ -72,7 +72,7 @@ void car::drive(float dt, int gap, float ahead_speed) {
         state = car_state::crashed;
         crash_timer = crash_pause;
         reaction_timer = 0.0f;
-        return;
+        return true;
     }
 
     if (slow_timer > 0.0f) {
@@ -82,7 +82,7 @@ void car::drive(float dt, int gap, float ahead_speed) {
             if (speed < slow_speed) speed = slow_speed;
         }
         state = car_state::braking;
-        return;
+        return false;
     }
 
     const int safe_gap = safe_gap_factor * get_width();
@@ -95,7 +95,7 @@ void car::drive(float dt, int gap, float ahead_speed) {
             if (speed < ahead_speed) speed = ahead_speed;
             if (speed < 0.0f) speed = 0.0f;
         }
-        return;
+        return false;
     }
 
     reaction_timer = 0.0f;
@@ -103,15 +103,16 @@ void car::drive(float dt, int gap, float ahead_speed) {
     if (speed < desired_speed) {
         if (gap < safe_gap) {
             state = car_state::braking;
-            return;
+            return false;
         }
         state = car_state::accelerating;
         speed += accel * dt;
         if (speed > desired_speed) speed = desired_speed;
-        return;
+        return false;
     }
 
     state = car_state::cruising;
+    return false;
 }
 
 void car::update(float dt) {

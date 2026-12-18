@@ -61,7 +61,7 @@ public:
 	car_state	get_state() const;
 
 	void 		force_slow(float target_speed, float duration);
-	void 		drive(float dt, int gap, float ahead_speed);
+	bool 		drive(float dt, int gap, float ahead_speed);
 	void 		update(float dt);
 	void 		draw() const override;
 };

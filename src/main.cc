@@ -8,9 +8,6 @@
 
 using namespace std;
 
-static const Color palette[] = { RED, BLUE, GREEN, ORANGE, PURPLE, MAROON, DARKBLUE, LIME };
-static const int palette_size = sizeof(palette) / sizeof(palette[0]);
-
 int main() {
 	InitWindow(screen_width, screen_height, title);
 	SetTargetFPS(target_fps);
@@ -18,7 +15,11 @@ int main() {
 	vector<car> left_cars;
 	vector<car> right_cars;
 
-	auto update_lane = [](vector<car>& cars, float dt, int direction) {
+	int spawned = 0;
+	int passed = 0;
+	int crashes = 0;
+
+	auto update_lane = [](vector<car>& cars, float dt, int direction, int& crash_count) {
 		for (size_t i = 0; i < cars.size(); ++i) {
 			int gap = INT_MAX;
 			float ahead_speed = 0.0f;
@@ -34,7 +35,9 @@ int main() {
 					ahead_speed = cars[j].get_speed();
 				}
 			}
-			cars[i].drive(dt, gap, ahead_speed);
+			if (cars[i].drive(dt, gap, ahead_speed)) {
+				++crash_count;
+			}
 		}
 
 		for (auto& c : cars) {
@@ -50,7 +53,6 @@ int main() {
 
 		spawn_timer += dt;
 		if (spawn_timer >= next_interval) {
-			const Color car_color = palette[GetRandomValue(0, palette_size - 1)];
 			const int speed = GetRandomValue(car_min_speed, car_max_speed);
 			switch (GetRandomValue(1, 2)) {
 				case 1: {
@@ -62,8 +64,9 @@ int main() {
 						}
 					}
 					if (free) {
+						++spawned;
 						left_cars.emplace_back(left_spawn_x, left_spawn_y,
-							car_width, car_height, car_color, speed);
+							car_width, car_height, BLUE, speed);
 					}
 					break;
 				}
@@ -76,8 +79,9 @@ int main() {
 						}
 					}
 					if (free) {
+						++spawned;
 						right_cars.emplace_back(right_spawn_x, right_spawn_y,
-							car_width, car_height, car_color, speed);
+							car_width, car_height, BLUE, speed);
 					}
 					break;
 				}
@@ -107,12 +111,13 @@ int main() {
 			}
 		}
 
-		update_lane(left_cars, dt, +1);
-		update_lane(right_cars, dt, -1);
+		update_lane(left_cars, dt, +1, crashes);
+		update_lane(right_cars, dt, -1, crashes);
 
 		for (size_t i = 0; i < left_cars.size();) {
 			if (left_cars[i].get_x() + left_cars[i].get_width() > road_end) {
 				left_cars.erase(left_cars.begin() + i);
+				++passed;
 			} else {
 				++i;
 			}
@@ -121,6 +126,7 @@ int main() {
 		for (size_t i = 0; i < right_cars.size();) {
 			if (right_cars[i].get_x() < road_start) {
 				right_cars.erase(right_cars.begin() + i);
+				++passed;
 			} else {
 				++i;
 			}
@@ -136,16 +142,26 @@ int main() {
 		for (auto& car : left_cars) car.draw();
 
 		int crashed = 0;
+		int car_count = 0;
+		float speed_sum = 0.0f;
 		for (const auto& c : left_cars) {
 			if (c.get_state() == car_state::crashed) ++crashed;
+			speed_sum += c.get_speed();
+			++car_count;
 		}
 		for (const auto& c : right_cars) {
 			if (c.get_state() == car_state::crashed) ++crashed;
+			speed_sum += c.get_speed();
+			++car_count;
 		}
-		DrawText(TextFormat("cars: %d  crashed: %d",
-		                    (int)(left_cars.size() + right_cars.size()), crashed),
+		const float avg_speed = car_count > 0 ? speed_sum / car_count : 0.0f;
+		DrawText(TextFormat("cars: %d  crashed: %d  total crashes: %d",
+		                    car_count, crashed, crashes),
 		         10, screen_height - 30, 20, DARKGRAY);
-		DrawText("click a car to force braking", 10, screen_height - 55,
+		DrawText(TextFormat("spawned: %d  passed: %d  avg speed: %.0f px/s",
+		                    spawned, passed, avg_speed),
+		         10, screen_height - 55, 20, DARKGRAY);
+		DrawText("click a car to force braking", 10, screen_height - 80,
 		         20, DARKGRAY);
 
 		EndDrawing();
