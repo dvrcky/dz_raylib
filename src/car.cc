@@ -31,14 +31,45 @@ void game_object::draw() const {
 /* ---------- ВСЁ ДЛЯ ТАЧКИ ------------ */
 car::car(int x, int y,
 		 int width, int height, Color color, int speed):
-	game_object(x, y, width, height, color), speed(speed),
-	x_remainder(0.0f) {}
+	game_object(x, y, width, height, color),
+	speed(static_cast<float>(speed)),
+	desired_speed(static_cast<float>(speed)),
+	x_remainder(0.0f),
+	state(car_state::cruising) {}
 
-int car::get_speed() const { return speed; }
+float car::get_speed() const { return speed; }
+car_state car::get_state() const { return state; }
+
+void car::drive(float dt, int gap, float ahead_speed) {
+    constexpr float brake_decel = 240.0f;
+    constexpr float accel = 120.0f;
+    constexpr int safe_gap_factor = 3;
+
+    const int safe_gap = safe_gap_factor * get_width();
+
+    if (gap < safe_gap && speed > ahead_speed) {
+        state = car_state::braking;
+        speed -= brake_decel * dt;
+        if (speed < ahead_speed) speed = ahead_speed;
+        if (speed < 0.0f) speed = 0.0f;
+        return;
+    }
+
+    if (speed < desired_speed) {
+        if (gap < safe_gap) {
+            state = car_state::braking;
+            return;
+        }
+        state = car_state::accelerating;
+        speed += accel * dt;
+        if (speed > desired_speed) speed = desired_speed;
+        return;
+    }
+
+    state = car_state::cruising;
+}
 
 void car::update(float dt) {
-    // Копим дробную часть, иначе при dt=1/60 теряется скорость,
-    // а при отрицательном dt — ещё и округление к нулю.
     x_remainder += speed * dt;
     const int step = static_cast<int>(x_remainder);
     x_remainder -= step;

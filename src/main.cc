@@ -3,6 +3,7 @@
 #include "car.hh"
 
 #include <algorithm>
+#include <climits>
 #include <sys/types.h>
 #include <vector>
 
@@ -17,6 +18,30 @@ int main() {
 
 	vector<car> left_cars;
 	vector<car> right_cars;
+
+	auto update_lane = [](vector<car>& cars, float dt, int direction) {
+		for (size_t i = 0; i < cars.size(); ++i) {
+			int gap = INT_MAX;
+			float ahead_speed = 0.0f;
+			for (size_t j = 0; j < cars.size(); ++j) {
+				if (i == j) continue;
+				const int dx = (direction > 0)
+					? cars[j].get_x() - cars[i].get_x()
+					: cars[i].get_x() - cars[j].get_x();
+				if (dx <= 0) continue;
+				const int bumper_gap = dx - cars[i].get_width();
+				if (bumper_gap < gap) {
+					gap = bumper_gap;
+					ahead_speed = cars[j].get_speed();
+				}
+			}
+			cars[i].drive(dt, gap, ahead_speed);
+		}
+
+		for (auto& c : cars) {
+			c.update(direction * dt);
+		}
+	};
 
 	float spawn_timer = 0;
 	float next_interval = GetRandomValue(100, 500) / 100.0f;
@@ -43,8 +68,10 @@ int main() {
 			next_interval = GetRandomValue(100, 500) / 100.0f;
 		}
 
+		update_lane(left_cars, dt, +1);
+		update_lane(right_cars, dt, -1);
+
 		for (size_t i = 0; i < left_cars.size();) {
-			left_cars[i].update(dt);
 			if (left_cars[i].get_x() + left_cars[i].get_width() > road_end) {
 				left_cars.erase(left_cars.begin() + i);
 			} else {
@@ -53,7 +80,6 @@ int main() {
 		}
 
 		for (size_t i = 0; i < right_cars.size();) {
-			right_cars[i].update(-dt);
 			if (right_cars[i].get_x() < road_start) {
 				right_cars.erase(right_cars.begin() + i);
 			} else {

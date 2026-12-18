@@ -35,17 +35,28 @@ public:
 	void draw() const override;
 };
 
+enum class car_state {
+	cruising,
+	braking,
+	accelerating
+};
+
 class car: public game_object {
 private:
-	int speed;
-	float x_remainder;
+	float		speed;
+	float		desired_speed;
+	float		x_remainder;
+	car_state	state;
 
 public:
 	car(int x, int y,
 	 int width, int height, Color color, int speed);
 
-	int 	get_speed() const;
-	void 	update(float dt);
+	float 		get_speed() const;
+	car_state	get_state() const;
+
+	void 		drive(float dt, int gap, float ahead_speed);
+	void 		update(float dt);
 };
 
 #endif
