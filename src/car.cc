@@ -35,25 +35,70 @@ car::car(int x, int y,
 	speed(static_cast<float>(speed)),
 	desired_speed(static_cast<float>(speed)),
 	x_remainder(0.0f),
-	state(car_state::cruising) {}
+	state(car_state::cruising),
+	crash_timer(0.0f),
+	slow_timer(0.0f),
+	slow_speed(0.0f),
+	reaction_timer(0.0f) {}
 
 float car::get_speed() const { return speed; }
 car_state car::get_state() const { return state; }
 
+void car::force_slow(float target_speed, float duration) {
+    slow_speed = target_speed;
+    slow_timer = duration;
+}
+
 void car::drive(float dt, int gap, float ahead_speed) {
-    constexpr float brake_decel = 240.0f;
+    constexpr float brake_decel = 200.0f;
     constexpr float accel = 120.0f;
     constexpr int safe_gap_factor = 3;
+    constexpr float crash_pause = 3.0f;
+    constexpr float reaction_delay = 0.7f;
+
+    if (state == car_state::crashed) {
+        speed = 0.0f;
+        crash_timer -= dt;
+        if (crash_timer <= 0.0f) {
+            crash_timer = 0.0f;
+            state = car_state::cruising;
+        }
+        return;
+    }
+
+    if (gap < get_width()) {
+        speed = 0.0f;
+        x_remainder = 0.0f;
+        state = car_state::crashed;
+        crash_timer = crash_pause;
+        reaction_timer = 0.0f;
+        return;
+    }
+
+    if (slow_timer > 0.0f) {
+        slow_timer -= dt;
+        if (speed > slow_speed) {
+            speed -= 1200.0f * dt;
+            if (speed < slow_speed) speed = slow_speed;
+        }
+        state = car_state::braking;
+        return;
+    }
 
     const int safe_gap = safe_gap_factor * get_width();
 
     if (gap < safe_gap && speed > ahead_speed) {
         state = car_state::braking;
-        speed -= brake_decel * dt;
-        if (speed < ahead_speed) speed = ahead_speed;
-        if (speed < 0.0f) speed = 0.0f;
+        reaction_timer += dt;
+        if (reaction_timer >= reaction_delay) {
+            speed -= brake_decel * dt;
+            if (speed < ahead_speed) speed = ahead_speed;
+            if (speed < 0.0f) speed = 0.0f;
+        }
         return;
     }
+
+    reaction_timer = 0.0f;
 
     if (speed < desired_speed) {
         if (gap < safe_gap) {
@@ -74,6 +119,23 @@ void car::update(float dt) {
     const int step = static_cast<int>(x_remainder);
     x_remainder -= step;
     translate(step, 0);
+}
+
+void car::draw() const {
+    Color color = get_color();
+
+    switch (state) {
+        case car_state::braking:      color = ORANGE; break;
+        case car_state::accelerating: color = LIME;   break;
+        case car_state::crashed:      color = RED;    break;
+        case car_state::cruising:     break;
+    }
+
+    DrawRectangleRec(bounds(), color);
+
+    if (state == car_state::crashed) {
+        DrawRectangleLinesEx(bounds(), 2.0f, BLACK);
+    }
 }
 /* -------------------------------------- */
 

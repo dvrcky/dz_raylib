@@ -38,7 +38,8 @@ public:
 enum class car_state {
 	cruising,
 	braking,
-	accelerating
+	accelerating,
+	crashed
 };
 
 class car: public game_object {
@@ -47,6 +48,10 @@ private:
 	float		desired_speed;
 	float		x_remainder;
 	car_state	state;
+	float		crash_timer;
+	float		slow_timer;
+	float		slow_speed;
+	float		reaction_timer;
 
 public:
 	car(int x, int y,
@@ -55,8 +60,10 @@ public:
 	float 		get_speed() const;
 	car_state	get_state() const;
 
+	void 		force_slow(float target_speed, float duration);
 	void 		drive(float dt, int gap, float ahead_speed);
 	void 		update(float dt);
+	void 		draw() const override;
 };
 
 #endif

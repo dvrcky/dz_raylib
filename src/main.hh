@@ -18,7 +18,9 @@ const int 			road_end 		= highway.get_x() + highway.get_width();
 const int 			road_start 		= highway.get_x();
 const int 			left_spawn_x 	= highway.get_x();
 const int 			left_spawn_y 	= road_y + 3 * road_height / 4 - car_height / 2;
-const int			right_spawn_x 	= road_end - car_width;
+const int 			right_spawn_x 	= road_end - car_width;
 const int 			right_spawn_y   = road_y + road_height / 4 - car_height / 2;
+const int 			slow_speed 		= 0;
+const float 		slow_time 		= 5.0f;
 
 #endif
