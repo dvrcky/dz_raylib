@@ -38,6 +38,7 @@ public:
 class car: public game_object {
 private:
 	int speed;
+	float x_remainder;
 
 public:
 	car(int x, int y,

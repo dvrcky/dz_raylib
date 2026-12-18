@@ -31,12 +31,18 @@ void game_object::draw() const {
 /* ---------- ВСЁ ДЛЯ ТАЧКИ ------------ */
 car::car(int x, int y,
 		 int width, int height, Color color, int speed):
-	game_object(x, y, width, height, color), speed(speed) {}
+	game_object(x, y, width, height, color), speed(speed),
+	x_remainder(0.0f) {}
 
 int car::get_speed() const { return speed; }
 
 void car::update(float dt) {
-    translate(static_cast<int>(speed * dt), 0);
+    // Копим дробную часть, иначе при dt=1/60 теряется скорость,
+    // а при отрицательном dt — ещё и округление к нулю.
+    x_remainder += speed * dt;
+    const int step = static_cast<int>(x_remainder);
+    x_remainder -= step;
+    translate(step, 0);
 }
 /* -------------------------------------- */
 
