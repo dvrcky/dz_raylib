@@ -3,22 +3,48 @@
 
 #include "raylib.h"
 
-class car {
+class game_object {
 private:
-	double speed;
-	Color color;
-	double x;
-	double y;
+	int 	x;
+	int 	y;
+	int 	width;
+	int 	height;
+	Color 	color;
 
 public:
-	car(double speed, Color color, double x, double y);
+	game_object(int x, int y,
+		int width, int height, Color color);
+	virtual ~game_object() = default;
 
-	double get_speed() const;
-	Color get_color() const;
-	double get_x() const;
-	double get_y() const;
+	int 	get_x() const;
+	int 	get_y() const;
+	Color 	get_color() const;
+	int 	get_height() const;
+	int 	get_width() const;
+	void 	translate(int dx, int dy);
 
-	~car();
+	Rectangle bounds() const;
+	virtual void draw() const;
+};
+
+class road : public game_object {
+public:
+	road(int x, int y, int width, int height,
+	     Color asphalt_color = DARKGRAY);
+
+	void draw() const override;
+};
+
+class car: public game_object {
+private:
+	int speed;
+
+public:
+	car(int x, int y,
+	 int width, int height, Color color, int speed);
+
+	int 	get_speed() const;
+	void 	update(float dt);
 };
 
 #endif
