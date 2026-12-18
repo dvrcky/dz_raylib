@@ -2,7 +2,9 @@
 #include "main.hh"
 #include "car.hh"
 
+#include <algorithm>
 #include <sys/types.h>
+#include <vector>
 
 using namespace std;
 
@@ -19,31 +21,37 @@ int main() {
 	car c(highway.get_x(),
 	      road_y + 3 * road_height / 4 - car_height / 2,
 	      car_width, car_height, RED, car_speed);
+	vector<car> left_cars {c};
 
 	car c2(road_end - car_width,
 		road_y + road_height / 4 - car_height / 2,
 		car_width, car_height, GREEN, car_speed);
+	vector<car> right_cars {c2};
 
 	while (!WindowShouldClose()) {
 		const float dt = GetFrameTime();
 
-		c.update(dt);
-		c2.update(-dt);
-
-		if ((c.get_x() + c.get_width()) > road_end) {
-			c.translate(road_start - c.get_x(), 0);
+		for (auto& car : left_cars) {
+			car.update(dt);
+			if (car.get_x() + car.get_width() > road_end) {
+				car.translate(road_start - car.get_x(), 0);
+			}
+		}
+		for (auto& car : right_cars) {
+			car.update(-dt);
+			if (car.get_x() + car.get_width() < road_start) {
+				car.translate(road_end - car.get_width() - car.get_x(), 0);
+			}
 		}
 
-		if (c2.get_x() + c2.get_width() < road_start) {
-			c2.translate(road_end - c2.get_width() - c2.get_x(), 0);
-		}
 
 		BeginDrawing();
 
 		ClearBackground(RAYWHITE);
 		highway.draw();
-		c.draw();
-		c2.draw();
+
+		for (auto& car : right_cars) car.draw();
+		for (auto& car : left_cars) car.draw();
 
 		EndDrawing();
 	}
