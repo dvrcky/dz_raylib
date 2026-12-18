@@ -31,7 +31,12 @@ FetchContent_MakeAvailable(raylib)
 # ---------------------------------------------------------------------------
 # Target
 # ---------------------------------------------------------------------------
-add_executable(highway src/main.cc)
+add_executable(highway
+    src/main.cc
+    src/car.cc
+    src/main.hh
+    src/car.hh
+)
 
 target_include_directories(highway PRIVATE src)
 target_link_libraries(highway PRIVATE raylib)

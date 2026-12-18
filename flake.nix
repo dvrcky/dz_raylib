@@ -29,6 +29,7 @@
             # nixpkgs' cmake does not discover dependencies from the Nix store on
             # its own, so point it at the include/lib directories explicitly.
             shellHook = ''
+              export HIGHWAY_LINUX_DEV=1
               export CMAKE_INCLUDE_PATH="${pkgs.lib.makeSearchPathOutput "dev" "include" libs}"
               export CMAKE_LIBRARY_PATH="${pkgs.lib.makeSearchPathOutput "out" "lib" libs}"
             '';
@@ -38,6 +39,9 @@
           # Usage: nix develop .#windows
           windows = (pkgs.mkShell.override { stdenv = pkgs.pkgsCross.mingwW64.stdenv; }) {
             packages = with pkgs.buildPackages; [ cmake ninja git ];
+            shellHook = ''
+              export HIGHWAY_WIN_DEV=1
+            '';
           };
         });
     };

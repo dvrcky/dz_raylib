@@ -1,0 +1,14 @@
+# Build output
+build/
+build-*/
+cmake-build-*/
+
+# Editor / OS noise
+.cache/
+.idea/
+*.swp
+.DS_Store
+
+# Local binaries
+bin/
+*.exe

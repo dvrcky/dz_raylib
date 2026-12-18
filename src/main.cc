@@ -8,39 +8,56 @@
 
 using namespace std;
 
+static const Color palette[] = { RED, BLUE, GREEN, ORANGE, PURPLE, MAROON, DARKBLUE, LIME };
+static const int palette_size = sizeof(palette) / sizeof(palette[0]);
+
 int main() {
 	InitWindow(screen_width, screen_height, title);
 	SetTargetFPS(target_fps);
 
-	const int road_y = highway.get_y();
-	const int road_height = highway.get_height();
+	vector<car> left_cars;
+	vector<car> right_cars;
 
-	const int road_end = highway.get_x() + highway.get_width();
-	const int road_start = highway.get_x();
-
-	car c(highway.get_x(),
-	      road_y + 3 * road_height / 4 - car_height / 2,
-	      car_width, car_height, RED, car_speed);
-	vector<car> left_cars {c};
-
-	car c2(road_end - car_width,
-		road_y + road_height / 4 - car_height / 2,
-		car_width, car_height, GREEN, car_speed);
-	vector<car> right_cars {c2};
+	float spawn_timer = 0;
+	float next_interval = GetRandomValue(100, 500) / 100.0f;
 
 	while (!WindowShouldClose()) {
 		const float dt = GetFrameTime();
 
-		for (auto& car : left_cars) {
-			car.update(dt);
-			if (car.get_x() + car.get_width() > road_end) {
-				car.translate(road_start - car.get_x(), 0);
+		spawn_timer += dt;
+		if (spawn_timer >= next_interval) {
+			const Color car_color = palette[GetRandomValue(0, palette_size - 1)];
+			const int speed = GetRandomValue(car_min_speed, car_max_speed);
+			switch (GetRandomValue(1, 2)) {
+				case 1:
+					left_cars.emplace_back(left_spawn_x, left_spawn_y,
+						car_width, car_height, car_color, speed);
+					break;
+				case 2:
+					right_cars.emplace_back(right_spawn_x, right_spawn_y,
+						car_width, car_height, car_color, speed);
+					break;
+			}
+
+			spawn_timer -= next_interval;
+			next_interval = GetRandomValue(100, 500) / 100.0f;
+		}
+
+		for (size_t i = 0; i < left_cars.size();) {
+			left_cars[i].update(dt);
+			if (left_cars[i].get_x() + left_cars[i].get_width() > road_end) {
+				left_cars.erase(left_cars.begin() + i);
+			} else {
+				++i;
 			}
 		}
-		for (auto& car : right_cars) {
-			car.update(-dt);
-			if (car.get_x() + car.get_width() < road_start) {
-				car.translate(road_end - car.get_width() - car.get_x(), 0);
+
+		for (size_t i = 0; i < right_cars.size();) {
+			right_cars[i].update(-dt);
+			if (right_cars[i].get_x() < road_start) {
+				right_cars.erase(right_cars.begin() + i);
+			} else {
+				++i;
 			}
 		}
 

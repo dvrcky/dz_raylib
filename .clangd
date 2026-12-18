@@ -1,0 +1,6 @@
+# clangd configuration.
+# compile_commands.json в корне (симлинк на build/) содержит все include-пути,
+# включая raylib. Add ниже — запасной вариант, если база ещё не собрана.
+CompileFlags:
+  Add:
+    - -Ibuild/_deps/raylib-src/src
