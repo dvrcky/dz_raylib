@@ -12,6 +12,15 @@ int main() {
 	InitWindow(screen_width, screen_height, title);
 	SetTargetFPS(target_fps);
 
+	std::vector<int> codepoints;
+	for (int c = 32; c <= 126; ++c) codepoints.push_back(c);
+	for (int c = 0x0400; c <= 0x04FF; ++c) codepoints.push_back(c);
+
+	const char* font_path = TextFormat("%sassets/RussoOne-Regular.ttf",
+	                                    GetApplicationDirectory());
+	Font font = LoadFontEx(font_path, 32,
+	                       codepoints.data(), (int)codepoints.size());
+
 	vector<car> left_cars;
 	vector<car> right_cars;
 
@@ -155,18 +164,21 @@ int main() {
 			++car_count;
 		}
 		const float avg_speed = car_count > 0 ? speed_sum / car_count : 0.0f;
-		DrawText(TextFormat("cars: %d  crashed: %d  total crashes: %d",
-		                    car_count, crashed, crashes),
-		         10, screen_height - 30, 20, DARKGRAY);
-		DrawText(TextFormat("spawned: %d  passed: %d  avg speed: %.0f px/s",
-		                    spawned, passed, avg_speed),
-		         10, screen_height - 55, 20, DARKGRAY);
-		DrawText("click a car to force braking", 10, screen_height - 80,
-		         20, DARKGRAY);
+		DrawTextEx(font,
+		           TextFormat("машин: %d  врезались (сейчас): %d  врезались (всего): %d",
+		                      car_count, crashed, crashes),
+		           {10.0f, (float)(screen_height - 30)}, 20.0f, 1.0f, DARKGRAY);
+		DrawTextEx(font,
+		           TextFormat("появилось: %d  уехало: %d  ср скорость: %.0f px/s",
+		                      spawned, passed, avg_speed),
+		           {10.0f, (float)(screen_height - 55)}, 20.0f, 1.0f, DARKGRAY);
+		DrawTextEx(font, "нажмите по машинке для остановки",
+		           {10.0f, (float)(screen_height - 80)}, 20.0f, 1.0f, DARKGRAY);
 
 		EndDrawing();
 	}
 
+	UnloadFont(font);
 	CloseWindow();
 	return 0;
 }

@@ -1,6 +1,5 @@
 #include "car.hh"
 
-
 /* ------------- ВСЁ ДЛЯ ГЕЙМ ОБЖЕКТА ---------------------- */
 game_object::game_object(int x, int y,
 		int width, int height, Color color): x(x), y(y),

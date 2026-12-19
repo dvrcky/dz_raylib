@@ -62,3 +62,9 @@ endif()
 # Put the binary in a predictable place: <build>/bin/
 set_target_properties(highway PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+
+add_custom_command(TARGET highway POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets"
+        "$<TARGET_FILE_DIR:highway>/assets"
+)
